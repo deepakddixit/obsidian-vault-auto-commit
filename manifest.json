@@ -1,0 +1,9 @@
+{
+  "id": "vault-autocommit",
+  "name": "Vault Autocommit",
+  "version": "0.1.0",
+  "minAppVersion": "1.5.0",
+  "description": "Commits and pushes the vault at fixed times, adds agent co-authors, and shows a notice when a commit is blocked.",
+  "author": "Deepak Dixit",
+  "isDesktopOnly": true
+}

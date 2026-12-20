@@ -1,0 +1,30 @@
+# Secret scanning rules for this vault. Used by .githooks/pre-commit.
+title = "vault gitleaks config"
+
+[extend]
+useDefault = true   # all built-in gitleaks rules (AWS, GitHub, OpenAI, Databricks, JWT, keys, ...)
+
+[[rules]]
+id = "env-token-export"
+description = "Exported *_TOKEN / *_KEY / *_SECRET env var with a real-looking value"
+regex = '''(?i)\b(?:export\s+)?[A-Z0-9_]*(?:TOKEN|SECRET|API_KEY|ACCESS_KEY|PASSWORD|PASSWD)[ \t]*=[ \t]*['"]?([A-Za-z0-9_\-./+=:]{12,})['"]?'''
+secretGroup = 1
+entropy = 3.0
+keywords = ["token", "secret", "key", "password", "passwd"]
+
+[[rules]]
+id = "password-assignment"
+description = "password / pwd assigned a literal value"
+regex = '''(?i)\b(?:password|passwd|pwd)\b[ \t]*["']?[ \t]*[:=][ \t]*["']?([^\s"'`,;<>{}$]{6,})'''
+secretGroup = 1
+entropy = 2.5
+keywords = ["password", "passwd", "pwd"]
+
+[[allowlists]]
+description = "Known-safe: env lookups and placeholders"
+regexTarget = "line"
+regexes = [
+  '''os\.environ''',
+  '''<password>''',
+  '''<username>''',
+]

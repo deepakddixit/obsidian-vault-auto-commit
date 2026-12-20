@@ -1,0 +1,17 @@
+{
+  "name": "obsidian-vault-autocommit",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Obsidian plugin: commit and push the vault at fixed times, with agent co-authors and Obsidian notices.",
+  "scripts": {
+    "build": "tsc --noEmit && node esbuild.config.mjs",
+    "test": "node esbuild.config.mjs --test && node test/run-tests.mjs",
+    "install-vault": "npm run build && node scripts/install-vault.mjs"
+  },
+  "devDependencies": {
+    "@types/node": "^22.0.0",
+    "esbuild": "^0.25.0",
+    "obsidian": "latest",
+    "typescript": "^5.6.0"
+  }
+}

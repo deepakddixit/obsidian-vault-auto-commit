@@ -1,0 +1,25 @@
+#!/bin/sh
+# Blocks commits that contain secrets. Enable once per clone:
+#   git config core.hooksPath .githooks
+# Never bypass with --no-verify; move the secret into a tokens.md / tokens/ note instead.
+
+# 1. Path guard: credential notes must never be staged, even with `git add -f`.
+bad=$(git diff --cached --name-only --diff-filter=ACMR | grep -iE '(^|/)tokens(/|\.md$)')
+if [ -n "$bad" ]; then
+  echo "pre-commit: refusing to commit credential notes (tokens/ or tokens.md):" >&2
+  echo "$bad" | sed 's/^/  /' >&2
+  echo "Unstage them: git restore --staged <file>" >&2
+  exit 1
+fi
+
+# 2. Secret scan of the staged changes.
+if ! command -v gitleaks >/dev/null 2>&1; then
+  echo "pre-commit: gitleaks not installed (brew install gitleaks); refusing to commit unscanned." >&2
+  exit 1
+fi
+root=$(git rev-parse --show-toplevel)
+if ! gitleaks git --staged -v --redact --no-banner --config "$root/.gitleaks.toml" "$root"; then
+  echo "pre-commit: possible secret in staged changes (values redacted above)." >&2
+  echo "Move it into a tokens.md note or replace it with a placeholder, then re-stage." >&2
+  exit 1
+fi
